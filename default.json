@@ -35,6 +35,13 @@
     "extends": ["schedule:daily"],
     "enabled": true
   },
+  "vulnerabilityAlerts": {
+    "description": "脆弱性を修正する更新は、通常の更新のスケジュールや `minimumReleaseAge` に関係なく、すぐに PR を作成する。",
+    "schedule": ["at any time"],
+    "minimumReleaseAge": "0 days",
+    "prCreation": "immediate",
+    "enabled": true
+  },
   "packageRules": [
     {
       "description": "`helpers:pinGitHubActionDigestsToSemver` による digest の pin と更新だけはスケジュールに関係なく実行する。",
