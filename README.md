@@ -26,6 +26,7 @@ Renovate の設定済みプリセット。
 - ロックファイルのメンテナンスは日本時間の毎週月曜日 9:00〜21:00 に行う。
 - 依存関係のバージョンを固定する更新には [`schedule:daily`](https://docs.renovatebot.com/presets-schedule/#scheduledaily) を適用する。
 - GitHub Actions のダイジェストの固定と更新は時間帯を制限しない。
+- 脆弱性を修正する更新は、スケジュールや `minimumReleaseAge` に関係なく、すぐに PR を作成する。
 
 読み込まれる Renovate 標準のプリセットは [`default.json`](default.json) を参照。
 
