@@ -1,5 +1,5 @@
 [tools]
-node = "26.13.1"
+node = "26.14.0"
 npm = "12.2.3"
 
 [tasks.format]
