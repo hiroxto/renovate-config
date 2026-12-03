@@ -23,7 +23,7 @@
     "customManagers:tfvarsVersions",
     "helpers:pinGitHubActionDigestsToSemver"
   ],
-  "schedule": ["after 9:00 before 21:00 every weekday"],
+  "schedule": ["after 9:00 before 21:00 on Monday"],
   "minimumReleaseAge": "1 day",
   "prConcurrentLimit": 0,
   "reviewers": ["hiroxto"],
