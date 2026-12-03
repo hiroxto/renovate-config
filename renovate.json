@@ -4,5 +4,12 @@
     "hiroxto/renovate-config自身のRenovateの設定ファイル。",
     "この設定は共有されない。"
   ],
-  "extends": ["local>hiroxto/renovate-config"]
+  "extends": ["local>hiroxto/renovate-config"],
+  "packageRules": [
+    {
+      "description": "`renovate` の更新はスケジュールに関係なく実行する。",
+      "matchPackageNames": ["renovate"],
+      "schedule": ["at any time"]
+    }
+  ]
 }
