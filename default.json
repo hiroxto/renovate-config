@@ -48,6 +48,22 @@
       "matchDepTypes": ["action"],
       "matchUpdateTypes": ["digest", "pinDigest"],
       "schedule": ["at any time"]
+    },
+    {
+      "description": "HashiCorp の CI 侵害（HCSEC-2026-64）を受けて、Terraform の provider と module の更新を一時的に停止する。",
+      "matchDatasources": ["terraform-provider", "terraform-module"],
+      "enabled": false
+    },
+    {
+      "description": "HashiCorp の CI 侵害（HCSEC-2026-64）を受けて、Terraform 本体と hashicorp/setup-terraform の更新を一時的に停止する。",
+      "matchPackageNames": ["hashicorp/terraform", "hashicorp/setup-terraform"],
+      "enabled": false
     }
-  ]
+  ],
+  "terraform": {
+    "lockFileMaintenance": {
+      "description": "HashiCorp の CI 侵害（HCSEC-2026-64）を受けて、.terraform.lock.hcl のメンテナンスを一時的に停止する。",
+      "enabled": false
+    }
+  }
 }
