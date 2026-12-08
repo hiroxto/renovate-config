@@ -27,6 +27,11 @@ Renovate の設定済みプリセット。
 - 依存関係のバージョンを固定する更新には [`schedule:daily`](https://docs.renovatebot.com/presets-schedule/#scheduledaily) を適用する。
 - GitHub Actions のダイジェストの固定と更新は時間帯を制限しない。
 - 脆弱性を修正する更新は、スケジュールや `minimumReleaseAge` に関係なく、すぐに PR を作成する。
+- HashiCorp の CI 侵害（[HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844)）を受けて、次の更新を一時的に停止している。
+  - Terraform の provider と module
+  - Terraform 本体（`hashicorp/terraform`）
+  - GitHub Actions の `hashicorp/setup-terraform`
+  - `.terraform.lock.hcl` のロックファイルのメンテナンス
 
 読み込まれる Renovate 標準のプリセットは [`default.json`](default.json) を参照。
 
