@@ -25,6 +25,7 @@
   ],
   "schedule": ["after 9:00 before 21:00 on Monday"],
   "minimumReleaseAge": "1 day",
+  "minimumReleaseAgePackageManagerSync": true,
   "prConcurrentLimit": 0,
   "reviewers": ["hiroxto"],
   "lockFileMaintenance": {
