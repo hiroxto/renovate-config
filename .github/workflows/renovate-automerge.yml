@@ -10,7 +10,6 @@ jobs:
       github.event.pull_request.user.login == 'renovate[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      startsWith(github.event.pull_request.head.ref, 'renovate/renovate-') &&
       !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
@@ -21,12 +20,36 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
+      # GITHUB_TOKENにはworkflows権限を付与できないため、.github/workflows/を変更するPRはこのジョブからマージできない
+      # 自動でマージしないPRに承認だけを付けると、誰もレビューしていない変更が承認済みになるため、承認も行わない
+      # これらのPRはリポジトリのオーナーをレビュアーに指定し、オーナーが手動でレビューしてマージする
+      - name: Check for workflow changes
+        id: changes
+        run: |
+          workflow_files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
+            --jq '.[] | select(.filename | startswith(".github/workflows/")) | .filename')
+          if [ -n "$workflow_files" ]; then
+            echo "workflows_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "workflows_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Request review from repository owner
+        if: steps.changes.outputs.workflows_changed == 'true'
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/requested_reviewers" \
+            -f "reviewers[]=$REPOSITORY_OWNER" --silent
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+
       - name: Approve Renovate PR
+        if: steps.changes.outputs.workflows_changed == 'false'
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
             -f event=APPROVE -f "commit_id=$PR_HEAD_SHA" --silent
 
       - name: Enable auto-merge
+        if: steps.changes.outputs.workflows_changed == 'false'
         run: |
           gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
             --auto --merge --match-head-commit "$PR_HEAD_SHA"
