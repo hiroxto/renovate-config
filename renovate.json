@@ -6,12 +6,5 @@
     "レビュアーは Renovate では指定せず、必要な PR だけ GitHub Actions で指定する。"
   ],
   "extends": ["local>hiroxto/renovate-config"],
-  "reviewers": [],
-  "packageRules": [
-    {
-      "description": "`renovate` の更新はスケジュールに関係なく実行する。",
-      "matchPackageNames": ["renovate"],
-      "schedule": ["at any time"]
-    }
-  ]
+  "reviewers": []
 }
