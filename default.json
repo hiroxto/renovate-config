@@ -1,9 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": [
-    "デフォルトで読み込まれる設定ファイル。",
-    "日本時間の2026年12月26日から2027年1月3日までは、`vulnerabilityAlerts` を除くすべての更新を停止する。"
-  ],
+  "description": "デフォルトで読み込まれる設定ファイル。",
   "extends": [
     "config:recommended",
     ":enableRenovate",
@@ -26,23 +23,16 @@
     "customManagers:tfvarsVersions",
     "helpers:pinGitHubActionDigestsToSemver"
   ],
-  "schedule": [
-    "after 9:00 before 21:00 on Monday except on the 26th through 31st day of December in 2026 also on the 1st through 3rd day of January in 2027"
-  ],
+  "schedule": ["after 9:00 before 21:00 on Monday"],
   "minimumReleaseAge": "1 day",
   "minimumReleaseAgePackageManagerSync": true,
   "prConcurrentLimit": 0,
   "lockFileMaintenance": {
-    "schedule": [
-      "after 9:00 before 21:00 on Monday except on the 26th through 31st day of December in 2026 also on the 1st through 3rd day of January in 2027"
-    ],
+    "schedule": ["after 9:00 before 21:00 on Monday"],
     "enabled": true
   },
   "pin": {
-    "description": "停止期間を除き、`schedule:daily` と同じ毎日 0:00〜4:00 に実行する。",
-    "schedule": [
-      "before 4am except on the 26th through 31st day of December in 2026 also on the 1st through 3rd day of January in 2027"
-    ],
+    "extends": ["schedule:daily"],
     "enabled": true
   },
   "vulnerabilityAlerts": {
@@ -54,12 +44,10 @@
   },
   "packageRules": [
     {
-      "description": "`helpers:pinGitHubActionDigestsToSemver` による digest の pin と更新だけは、停止期間を除き、曜日や時間帯に関係なく実行する。",
+      "description": "`helpers:pinGitHubActionDigestsToSemver` による digest の pin と更新だけはスケジュールに関係なく実行する。",
       "matchDepTypes": ["action"],
       "matchUpdateTypes": ["digest", "pinDigest"],
-      "schedule": [
-        "on Sunday through Saturday except on the 26th through 31st day of December in 2026 also on the 1st through 3rd day of January in 2027"
-      ]
+      "schedule": ["at any time"]
     },
     {
       "description": "HashiCorp の CI 侵害（HCSEC-2026-64）を受けて、Terraform の provider と module の更新を一時的に停止する。",
