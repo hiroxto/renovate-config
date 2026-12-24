@@ -1,0 +1,3 @@
+interface:
+  display_name: "Exclude Renovate Schedule"
+  short_description: "指定した日や期間だけRenovateの更新を停止し、停止期間後に元へ戻すPRも作成する"
