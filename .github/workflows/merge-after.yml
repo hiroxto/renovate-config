@@ -1,0 +1,59 @@
+name: Merge After
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+    branches: [master]
+  schedule:
+    - cron: "17 0 * * *"
+      timezone: Asia/Tokyo
+  workflow_dispatch:
+
+jobs:
+  update-status:
+    # フォークからのPRではトークンが読み取り専用になるため、定期実行で判定する
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-slim
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Update merge-after status
+        run: |
+          today=$(TZ=Asia/Tokyo date +%F)
+          numbers=$PR_NUMBER
+          if [ -z "$numbers" ]; then
+            numbers=$(gh pr list --base master --limit 1000 --json number --jq '.[].number')
+          fi
+
+          for number in $numbers; do
+            pr=$(gh api "repos/$GH_REPO/pulls/$number")
+            sha=$(jq -r '.head.sha' <<< "$pr")
+            lines=$(jq -r '.body // ""' <<< "$pr" | tr -d '\r' | grep -iE '^(> ?)?Merge-After:' || true)
+
+            if [ -z "$lines" ]; then
+              state=success
+              description="マージ可能日の指定なし"
+            elif [[ $lines =~ ^(> ?)?Merge-After:\ ([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]] \
+              && date -d "${BASH_REMATCH[2]}" > /dev/null 2>&1; then
+              merge_after=${BASH_REMATCH[2]}
+              if [[ $today < $merge_after ]]; then
+                state=pending
+              else
+                state=success
+              fi
+              description="$merge_after 以降にマージ可能"
+            else
+              state=failure
+              description="Merge-Afterの指定が不正（例: Merge-After: 2027-01-04）"
+            fi
+
+            gh api --method POST "repos/$GH_REPO/statuses/$sha" --silent \
+              -f context=merge-after -f state="$state" -f description="$description"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
