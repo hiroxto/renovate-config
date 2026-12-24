@@ -98,12 +98,12 @@ LOG_LEVEL=fatal node .agents/skills/exclude-renovate-schedule/scripts/verify-sch
 3. `git revert --no-commit -m 1 <mergeCommitのoid>` で変更を取り消し、`revert:` で始まるメッセージでコミットする。コンフリクトしたら、今回の除外条件だけを削除し、マージ後に加わった他の変更は残す。
 4. `git diff <mergeCommitのoid>^1 HEAD -- default.json` を実行する。差分がないこと、または除外条件を追加したPRのマージ後に加わった他の変更だけであることを確認する。
 5. `mise run format:check` と `mise run renovate-config-validator:all` を実行する。
-6. PRを作成する。概要の前に、元のPRの番号とマージできる日を次の形式で書く。マージできる日は終了日の翌日とする。チェックリストの理由の欄には、除外条件を追加したPRと同じ文を書く。
+6. PRを作成する。概要の前に、元のPRの番号とマージできる日を次の形式で書く。マージできる日は終了日の翌日とし、`Merge-After: YYYY-MM-DD` の形式で1行だけ書く。この行をもとに、[merge-after.yml](../../../.github/workflows/merge-after.yml)がコミットステータス `merge-after` を、その日になるまで `pending` にする。チェックリストの理由の欄には、除外条件を追加したPRと同じ文を書く。
 
 ```markdown
 > [!NOTE]
 > 一時的なスケジュール変更のPR #123 を打ち消すPRです。
-> 2027年1月4日以降にマージしてください。
+> Merge-After: 2027-01-04
 
 # 概要
 
