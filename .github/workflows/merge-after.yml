@@ -27,9 +27,15 @@ jobs:
             numbers=$(gh pr list --limit 1000 --json number --jq '.[].number')
           fi
 
+          {
+            echo "|PR|state|description|"
+            echo "|:---:|:---:|:---:|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
           for number in $numbers; do
             pr=$(gh api "repos/$GH_REPO/pulls/$number")
             sha=$(jq -r '.head.sha' <<< "$pr")
+            url=$(jq -r '.html_url' <<< "$pr")
             lines=$(jq -r '.body // ""' <<< "$pr" | tr -d '\r' | grep -iE '^(> ?)?Merge-After:' || true)
 
             if [ -z "$lines" ]; then
@@ -51,6 +57,7 @@ jobs:
 
             gh api --method POST "repos/$GH_REPO/statuses/$sha" --silent \
               -f context=merge-after -f state="$state" -f description="$description"
+            echo "|[#$number]($url)|$state|$description|" >> "$GITHUB_STEP_SUMMARY"
           done
         env:
           GH_TOKEN: ${{ github.token }}
