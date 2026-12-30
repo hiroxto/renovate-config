@@ -3,7 +3,6 @@ name: Merge After
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited]
-    branches: [master]
   schedule:
     - cron: "17 0 * * *"
       timezone: Asia/Tokyo
@@ -25,7 +24,7 @@ jobs:
           today=$(TZ=Asia/Tokyo date +%F)
           numbers=$PR_NUMBER
           if [ -z "$numbers" ]; then
-            numbers=$(gh pr list --base master --limit 1000 --json number --jq '.[].number')
+            numbers=$(gh pr list --limit 1000 --json number --jq '.[].number')
           fi
 
           for number in $numbers; do
